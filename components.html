@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Котокод · Библиотека компонентов</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/editor.css">
+<style>
+  body{background:#0A0E1A;color:#EEF3FF;font-family:system-ui,Segoe UI,Roboto,sans-serif;margin:0;padding:0 0 80px}
+  .cat-head{padding:34px 40px 18px;border-bottom:1px solid rgba(255,255,255,.08);background:linear-gradient(135deg,rgba(43,75,255,.18),rgba(80,220,254,.08))}
+  .cat-head h1{margin:0 0 6px;font-size:26px;font-weight:800}
+  .cat-head p{margin:0;color:#94A3C8;font-size:14px;max-width:780px;line-height:1.5}
+  .cat-brand{display:inline-block;background:linear-gradient(135deg,#2B4BFF,#50DCFE);border-radius:8px;padding:4px 10px;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12px;color:#fff;margin-bottom:12px}
+  .cat-sec{padding:26px 40px 6px}
+  .cat-sec h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#50DCFE;margin:0 0 16px;font-weight:800}
+  .cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:20px}
+  .pv{background:#0F1730;border:1px solid rgba(255,255,255,.08);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+  .pv-frame{position:relative;background:radial-gradient(600px circle at 30% 20%,rgba(43,75,255,.22),transparent 60%),radial-gradient(500px circle at 80% 90%,rgba(80,220,254,.14),transparent 60%),#0A0E1A;padding:12px 14px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .pv-stage{transform-origin:center center;flex-shrink:0;position:relative}
+  .pv-stage .cblock__content{display:block}
+  .pv-meta{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-top:1px solid rgba(255,255,255,.07)}
+  .pv-label{font-weight:700;font-size:14px}
+  .pv-type{font-family:'JetBrains Mono',monospace;font-size:11px;color:#94A3C8;background:rgba(255,255,255,.05);padding:2px 8px;border-radius:6px}
+  .pv-code{margin:0;padding:12px 16px;background:#070B16;border-top:1px solid rgba(255,255,255,.07);font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.5;color:#a9bdff;white-space:pre-wrap;word-break:break-word;max-height:170px;overflow:auto}
+  .snip{background:#0F1730;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+  .snip h3{margin:0 0 8px;font-size:14px}
+  .snip pre{margin:0;background:#070B16;border-radius:8px;padding:10px 14px;font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.5;color:#a9bdff;white-space:pre-wrap;overflow:auto}
+  .snip p{margin:0 0 10px;color:#94A3C8;font-size:13px;line-height:1.5}
+</style>
+</head>
+<body>
+  <header class="cat-head">
+    <span class="cat-brand">&lt; КОТОКОД &gt;</span>
+    <h1>Библиотека компонентов</h1>
+    <p>Готовые блоки для конструктора презентаций, адаптированные под бренд Котокод из дизайн-системы учебных презентаций. Перетаскивай их в редакторе (<code style="color:#50DCFE">index.html</code>) — раздел палитры с группами. Ниже — живое превью и экспортный HTML каждого компонента.</p>
+  </header>
+
+  <section class="cat-sec">
+    <h2>Базовые блоки</h2>
+    <div class="cat-grid" id="grid-base"></div>
+  </section>
+
+  <div id="grouped"></div>
+
+  <section class="cat-sec">
+    <h2>Сниппеты (не-блочные элементы)</h2>
+    <div class="snip">
+      <h3>Градиентный текст (.accent)</h3>
+      <p>Инлайн-выделение фразы фирменным градиентом. Вставляй внутрь заголовка/текста.</p>
+      <pre>&lt;span style="background:linear-gradient(90deg,#2B4BFF,#50DCFE);-webkit-background-clip:text;background-clip:text;color:transparent"&gt;Python-разработчик&lt;/span&gt;</pre>
+    </div>
+    <div class="snip">
+      <h3>Акцентный/приглушённый текст (.amber / .muted)</h3>
+      <pre>&lt;span style="color:#FF7A29;font-weight:700"&gt;важное&lt;/span&gt;
+&lt;span style="color:#94A3C8"&gt;второстепенное&lt;/span&gt;</pre>
+    </div>
+    <div class="snip">
+      <h3>SVG-диаграмма потока (.diagram)</h3>
+      <p>Рукописный per-урок SVG — вставляется как изображение/код. Пример в бренд-цветах:</p>
+      <pre>&lt;svg viewBox="0 0 600 120" style="max-width:600px;width:100%"&gt;
+  &lt;defs&gt;&lt;linearGradient id="g" x1="0" x2="1"&gt;
+    &lt;stop offset="0" stop-color="#2B4BFF"/&gt;&lt;stop offset="1" stop-color="#50DCFE"/&gt;
+  &lt;/linearGradient&gt;&lt;/defs&gt;
+  &lt;rect x="10" y="30" width="160" height="60" rx="12" fill="rgba(43,75,255,.12)" stroke="rgba(43,75,255,.4)"/&gt;
+  &lt;text x="90" y="66" text-anchor="middle" fill="#EEF3FF" font-size="14"&gt;Ты пишешь&lt;/text&gt;
+  &lt;line x1="170" y1="60" x2="240" y2="60" stroke="#50DCFE" stroke-width="2"/&gt;
+  &lt;rect x="240" y="30" width="160" height="60" rx="12" fill="rgba(80,220,254,.12)" stroke="rgba(80,220,254,.4)"/&gt;
+  &lt;text x="320" y="66" text-anchor="middle" fill="#EEF3FF" font-size="14"&gt;ИИ помогает&lt;/text&gt;
+&lt;/svg&gt;</pre>
+    </div>
+  </section>
+
+<script src="js/kk-core.js"></script>
+<script src="js/kk-blocks.js"></script>
+<script src="js/kk-components.js"></script>
+<script src="js/kk-render.js"></script>
+<script>
+(function(){
+  function previewBox(t){
+    const def = KK.BLOCKS[t]; if(!def) return '';
+    const b = { id:'pv_'+t, type:t, x:0, y:0, width:def.w, height:def.h, zIndex:1, rotation:0,
+      content: JSON.parse(JSON.stringify(def.content)), style: JSON.parse(JSON.stringify(def.style)) };
+    const maxW = 380, maxH = 240;
+    const s = Math.min(1, maxW/def.w, maxH/def.h);
+    let inner = '';
+    try { inner = renderContent(b, false); } catch(e){ inner = '<div style="color:#fca5a5">ошибка рендера</div>'; }
+    let code = '';
+    try { code = renderContent(b, true); } catch(e){ code = ''; }
+    return `<div class="pv">
+      <div class="pv-frame" style="height:${Math.round(def.h*s)+26}px">
+        <div class="stage pv-stage" style="width:${def.w}px;height:${def.h}px;transform:scale(${s.toFixed(3)})">
+          <div class="cblock__content" style="width:100%;height:100%">${inner}</div>
+        </div>
+      </div>
+      <div class="pv-meta"><span class="pv-label">${esc(def.label)}</span><span class="pv-type">${esc(t)}</span></div>
+      <pre class="pv-code">${esc(code)}</pre>
+    </div>`;
+  }
+
+  document.getElementById('grid-base').innerHTML = PALETTE_ORDER.map(previewBox).join('');
+
+  const groupedHost = document.getElementById('grouped');
+  (KK.PALETTE_GROUPS||[]).forEach(g=>{
+    const sec = document.createElement('section');
+    sec.className = 'cat-sec';
+    sec.innerHTML = `<h2>${esc(g.title)}</h2><div class="cat-grid">${g.types.map(previewBox).join('')}</div>`;
+    groupedHost.appendChild(sec);
+  });
+})();
+</script>
+</body>
+</html>

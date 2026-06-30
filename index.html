@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>КОТОКОД · Конструктор уроков</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- Готовые библиотеки — локально в assets/vendor (полностью офлайн; defer: не блокируют отрисовку, готовы до DOMContentLoaded; при отсутствии — работает запасной код) -->
+<script defer src="assets/vendor/moveable.min.js"></script>
+<script defer src="assets/vendor/selecto.min.js"></script>
+<script defer src="assets/vendor/Sortable.min.js"></script>
+<script defer src="assets/vendor/jszip.min.js"></script>
+<script defer src="assets/vendor/html2canvas.min.js"></script>
+<script defer src="assets/vendor/jspdf.umd.min.js"></script>
+<!-- Шрифты презентаций в base64 — чтобы экспорт нёс их внутри себя (self-contained): Phonk (заголовки) + Steppe (текст) -->
+<script defer src="assets/fonts/phonk-b64.js"></script>
+<script defer src="assets/fonts/steppe-b64.js"></script>
+<link rel="stylesheet" href="css/editor.css">
+</head>
+<body>
+
+<!-- ===================== HEADER ===================== -->
+<header class="header">
+  <div class="brand">
+    <svg class="logo" xmlns="http://www.w3.org/2000/svg" fill="none" height="40" viewBox="0 0 207 40" role="img" aria-label="Котокод">
+      <g clip-path="url(#kk0)">
+        <path clip-rule="evenodd" d="M169.067 32.8482H173.403V30.2503H184.328V32.8482H188.664V26.2668H186.929V17.2608H171.755V23.2359C171.751 24.2787 171.565 25.0656 170.801 26.2668H169.067V32.8482ZM182.594 21.2442V26.2668H175.31C175.842 25.1354 175.977 24.4685 176.004 23.2359V21.2442H182.594Z" fill="#15171F" fill-rule="evenodd"></path>
+        <path d="M63.9746 30.2503V17.2608H68.3101V21.7638H71.6051L75.5937 17.2608H80.8831L75.2469 23.7555L80.8831 30.2503H75.5937L71.6051 25.7472H68.3101V30.2503H63.9746Z" fill="#15171F"></path>
+        <path d="M134.557 30.2503V17.2608H138.892V21.7638H142.187L146.176 17.2608H151.465L145.829 23.7555L151.465 30.2503H146.176L142.187 25.7472H138.892V30.2503H134.557Z" fill="#15171F"></path>
+        <path clip-rule="evenodd" d="M80.4489 23.8391C80.4492 23.8067 80.4495 23.7788 80.4495 23.7555C80.4495 23.7323 80.4492 23.7043 80.4489 23.672C80.4373 22.62 80.3743 16.9144 89.2072 16.9144C98.0402 16.9144 97.9772 22.62 97.9656 23.672C97.9653 23.7043 97.9649 23.7323 97.9649 23.7555C97.9649 23.7788 97.9653 23.8067 97.9656 23.8391C97.9772 24.8911 98.0402 30.5966 89.2072 30.5966C80.3743 30.5966 80.4373 24.8911 80.4489 23.8391ZM84.785 23.7555C84.785 25.0545 85.4787 26.44 89.2072 26.44C92.9357 26.44 93.6294 25.0545 93.6294 23.7555C93.6294 22.4566 92.9357 20.8978 89.2072 20.8978C85.4787 20.8978 84.785 22.4566 84.785 23.7555Z" fill="#15171F" fill-rule="evenodd"></path>
+        <path clip-rule="evenodd" d="M115.135 23.8391C115.135 23.8067 115.135 23.7788 115.135 23.7555C115.135 23.7323 115.135 23.7043 115.135 23.672C115.123 22.62 115.06 16.9144 123.893 16.9144C132.726 16.9144 132.663 22.62 132.651 23.672C132.651 23.7043 132.651 23.7323 132.651 23.7555C132.651 23.7788 132.651 23.8067 132.651 23.8391C132.663 24.8911 132.726 30.5966 123.893 30.5966C115.06 30.5966 115.123 24.8911 115.135 23.8391ZM119.471 23.7555C119.471 25.0545 120.164 26.44 123.893 26.44C127.621 26.44 128.315 25.0545 128.315 23.7555C128.315 22.4566 127.621 20.8978 123.893 20.8978C120.164 20.8978 119.471 22.4566 119.471 23.7555Z" fill="#15171F" fill-rule="evenodd"></path>
+        <path clip-rule="evenodd" d="M151.033 23.8391C151.033 23.8067 151.033 23.7788 151.033 23.7555C151.033 23.7323 151.033 23.7043 151.033 23.672C151.021 22.62 150.958 16.9144 159.791 16.9144C168.624 16.9144 168.561 22.62 168.549 23.672C168.549 23.7043 168.549 23.7323 168.549 23.7555C168.549 23.7788 168.549 23.8067 168.549 23.8391C168.561 24.8911 168.624 30.5966 159.791 30.5966C150.958 30.5966 151.021 24.8911 151.033 23.8391ZM155.369 23.7555C155.369 25.0545 156.062 26.44 159.791 26.44C163.519 26.44 164.213 25.0545 164.213 23.7555C164.213 22.4566 163.519 20.8978 159.791 20.8978C156.062 20.8978 155.369 22.4566 155.369 23.7555Z" fill="#15171F" fill-rule="evenodd"></path>
+        <path d="M98.6586 21.3308V17.2608H114.44V21.3308H108.804V30.2503H104.468V21.3308H98.6586Z" fill="#15171F"></path>
+        <path d="M17.9712 0.980652L26.1208 9.15181H49.7547L57.9043 0.980652V37.7509C57.9043 39.556 56.4448 41.0193 54.6444 41.0193H21.231C19.4307 41.0193 17.9712 39.556 17.9712 37.7509V0.980652Z" fill="#50DCFE"></path>
+        <path d="M203.129 25.392L194.775 21.2042V17.4251L207 22.7363V28.0476L194.775 33.3588V29.5797L203.129 25.392Z" fill="#15171F"></path>
+        <path d="M3.87106 25.392L12.2244 21.2042V17.4251L0 22.7363V28.0476L12.2244 33.3588V29.5797L3.87106 25.392Z" fill="#15171F"></path>
+      </g>
+      <defs><clipPath id="kk0"><rect fill="white" height="40" transform="translate(0 0.980652)" width="207"></rect></clipPath></defs>
+    </svg>
+    <span class="sep"></span>
+    <input id="projName" type="text" value="Мой урок" title="Название урока">
+  </div>
+  <div class="header__actions">
+    <button class="btn btn--ghost" onclick="openTemplates()"><span class="ic" data-i="file-plus"></span>Новый</button>
+    <button class="btn btn--ghost" onclick="openLessons()"><span class="ic" data-i="book"></span>Мои уроки</button>
+    <button class="btn btn--ghost" onclick="openLibrary()"><span class="ic" data-i="layout-grid"></span>Библиотека</button>
+    <button class="btn btn--ghost" onclick="saveNow()"><span class="ic" data-i="save"></span>Сохранить</button>
+    <button class="btn btn--ghost" onclick="importJSON()"><span class="ic" data-i="folder"></span>Импорт</button>
+    <button class="btn btn--ghost" onclick="exportJSON()"><span class="ic" data-i="braces"></span>JSON</button>
+    <button class="btn btn--success" onclick="exportHTML()"><span class="ic" data-i="download"></span>HTML</button>
+    <button class="btn btn--ghost" onclick="exportPDF()"><span class="ic" data-i="file-text"></span>PDF</button>
+    <button class="btn btn--primary" onclick="exportZIP()"><span class="ic" data-i="package"></span>ZIP</button>
+    <button class="btn btn--ghost btn--icon" onclick="document.getElementById('helpModal').classList.add('show')" title="Горячие клавиши (?)"><span class="ic" data-i="keyboard"></span></button>
+    <div class="save-state" id="saveState"><span class="save-dot"></span><span id="saveLabel">Сохранено</span></div>
+  </div>
+</header>
+
+<!-- ===================== APP ===================== -->
+<div class="app">
+
+  <!-- LEFT: slides + palette -->
+  <aside class="sidebar">
+    <div class="panel-title"><span class="ic" data-i="layers"></span>Слайды <span id="slidesCount" style="color:var(--blue)"></span>
+      <button class="icon-btn" onclick="addSlide()" title="Добавить слайд"><span class="ic" data-i="plus"></span></button>
+    </div>
+    <div class="slides" id="slidesList"></div>
+
+    <div class="palette-wrap">
+      <div class="panel-title"><span class="ic" data-i="shapes"></span>Блоки <span class="pt-hint">перетащи на холст</span></div>
+      <div class="palette" id="palette"></div>
+    </div>
+  </aside>
+
+  <!-- CENTER: toolbar + canvas -->
+  <section class="center">
+    <div class="toolbar">
+      <div class="tool-group">
+        <button class="tool active" id="toolSelect" onclick="setMode('select')" title="Выделение (V)"><span class="ic" data-i="pointer"></span>Выделение</button>
+        <button class="tool" id="toolPan" onclick="setMode('pan')" title="Перемещение холста (H)"><span class="ic" data-i="hand"></span>Холст</button>
+      </div>
+      <div class="tool-sep"></div>
+      <div class="zoom-box">
+        <span class="ic" data-i="zoom"></span><input type="range" id="zoomRange" min="20" max="300" value="80" oninput="setZoom(this.value/100)">
+        <span class="zoom-val" id="zoomVal">80%</span>
+        <button class="tool" onclick="setZoom('fit')" title="Вписать по ширине (Ctrl+0)"><span class="ic" data-i="maximize"></span>По ширине</button>
+      </div>
+      <div class="tool-sep"></div>
+      <div class="tool-group">
+        <button class="tool" onclick="alignSelectedCenter()" title="Выровнять по центру"><span class="ic" data-i="align-center"></span>Центр</button>
+        <button class="tool active" id="toolGrid" onclick="toggleGrid()" title="Сетка 10px"><span class="ic" data-i="grid"></span>Сетка</button>
+      </div>
+      <div class="tool-sep"></div>
+      <div class="tool-group">
+        <button class="tool" onclick="undo()" id="undoBtn" title="Отмена (Ctrl+Z)"><span class="ic" data-i="undo"></span></button>
+        <button class="tool" onclick="redo()" id="redoBtn" title="Повтор (Ctrl+Shift+Z)"><span class="ic" data-i="redo"></span></button>
+      </div>
+      <div class="tool-sep"></div>
+      <button class="tool" onclick="openPreview()" title="Презентация (F)"><span class="ic" data-i="play"></span>Презентация</button>
+    </div>
+
+    <div class="canvas-scroll" id="canvasScroll">
+      <div class="canvas-pad" id="canvasPad">
+        <div class="stage-wrap" id="stageWrap">
+          <div class="stage grid" id="stage"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: properties -->
+  <aside class="props">
+    <div class="props__head">
+      <h3><span class="ic" data-i="sliders"></span>Свойства</h3>
+      <div class="props__sub" id="propsSub">Слайд выбран</div>
+    </div>
+    <div class="props__body" id="propsBody"></div>
+  </aside>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <button class="nav-btn" onclick="gotoSlide(KK.state.current-1)" title="Предыдущий"><span class="ic" data-i="chevron-left"></span></button>
+  <span class="counter">Слайд <b id="footCur">1</b> / <span id="footTot">1</span></span>
+  <button class="nav-btn" onclick="gotoSlide(KK.state.current+1)" title="Следующий"><span class="ic" data-i="chevron-right"></span></button>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL: preview -->
+<div class="modal" id="previewModal">
+  <div class="modal__box">
+    <div class="modal__head">
+      <h3><span class="ic" data-i="play"></span>Презентация</h3>
+      <button class="modal__close" onclick="closeModal('previewModal')"><span class="ic" data-i="x"></span></button>
+    </div>
+    <div class="modal__body"><iframe id="previewFrame" allowfullscreen allow="fullscreen"></iframe></div>
+  </div>
+</div>
+
+<!-- MODAL: templates -->
+<div class="modal" id="tplModal">
+  <div class="modal__box" style="max-width:760px">
+    <div class="modal__head">
+      <h3><span class="ic" data-i="file-plus"></span>Создать урок из шаблона</h3>
+      <button class="modal__close" onclick="closeModal('tplModal')"><span class="ic" data-i="x"></span></button>
+    </div>
+    <div class="modal__body"><div class="tpl-grid" id="tplGrid"></div></div>
+  </div>
+</div>
+
+<!-- MODAL: component library -->
+<div class="modal" id="libModal">
+  <div class="modal__box" style="max-width:1080px">
+    <div class="modal__head">
+      <h3><span class="ic" data-i="layout-grid"></span>Библиотека компонентов <span class="lib-hint">кликни по компоненту, чтобы добавить на слайд</span></h3>
+      <div class="lib-search"><span class="ic" data-i="zoom"></span><input type="text" id="libSearch" placeholder="Поиск компонента…" oninput="filterLibrary(this.value)"></div>
+      <button class="modal__close" onclick="closeModal('libModal')"><span class="ic" data-i="x"></span></button>
+    </div>
+    <div class="modal__body"><div class="lib" id="libBody"></div></div>
+  </div>
+</div>
+
+<!-- MODAL: my lessons -->
+<div class="modal" id="lessonsModal">
+  <div class="modal__box" style="max-width:880px">
+    <div class="modal__head">
+      <h3><span class="ic" data-i="book"></span>Мои уроки <span class="lib-hint">сохраняй и открывай уроки курса</span></h3>
+      <button class="modal__close" onclick="closeModal('lessonsModal')"><span class="ic" data-i="x"></span></button>
+    </div>
+    <div class="modal__body"><div class="tpl-grid" id="lessonsGrid"></div></div>
+  </div>
+</div>
+
+<!-- MODAL: shortcuts help -->
+<div class="modal" id="helpModal">
+  <div class="modal__box" style="max-width:620px">
+    <div class="modal__head">
+      <h3><span class="ic" data-i="keyboard"></span>Горячие клавиши</h3>
+      <button class="modal__close" onclick="closeModal('helpModal')"><span class="ic" data-i="x"></span></button>
+    </div>
+    <div class="modal__body">
+      <div class="help-grid">
+        <div class="help-col">
+          <div class="help-row"><span>Отменить / Повторить</span><kbd>Ctrl Z</kbd><kbd>Ctrl ⇧ Z</kbd></div>
+          <div class="help-row"><span>Копировать / Вставить</span><kbd>Ctrl C</kbd><kbd>Ctrl V</kbd></div>
+          <div class="help-row"><span>Дублировать блок</span><kbd>Ctrl D</kbd></div>
+          <div class="help-row"><span>Выделить всё</span><kbd>Ctrl A</kbd></div>
+          <div class="help-row"><span>Сохранить</span><kbd>Ctrl S</kbd></div>
+          <div class="help-row"><span>Удалить блок</span><kbd>Delete</kbd></div>
+          <div class="help-row"><span>Снять выделение</span><kbd>Esc</kbd></div>
+        </div>
+        <div class="help-col">
+          <div class="help-row"><span>Двигать блок</span><kbd>← ↑ → ↓</kbd></div>
+          <div class="help-row"><span>Быстрее (×10)</span><kbd>⇧ + стрелки</kbd></div>
+          <div class="help-row"><span>Вписать слайд</span><kbd>Ctrl 0</kbd></div>
+          <div class="help-row"><span>Зум</span><kbd>Ctrl +</kbd><kbd>Ctrl −</kbd></div>
+          <div class="help-row"><span>Презентация</span><span class="help-hint">кнопкой «Презентация»</span></div>
+          <div class="help-row"><span>Выделение / Холст</span><kbd>V</kbd><kbd>H</kbd></div>
+          <div class="help-row"><span>Эта справка</span><kbd>?</kbd></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept="application/json" style="display:none">
+
+<script src="js/kk-core.js"></script>
+<script src="js/kk-blocks.js"></script>
+<script src="js/kk-components.js"></script>
+<script src="js/kk-export.js"></script>
+<script src="js/kk-render.js"></script>
+<script src="js/kk-interactions.js"></script>
+<script src="js/kk-crud.js"></script>
+<script src="js/kk-tools.js"></script>
+<script src="js/kk-io.js"></script>
+<script src="js/kk-app.js"></script>
+</body>
+</html>
