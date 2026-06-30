@@ -120,69 +120,8 @@ function blockHTML(b){
 
 // рендер содержимого блока. export=true → версия для экспортной презентации
 function renderContent(b, exp){
-  const c=b.content, st=b.style;
-  const txtStyle = `color:${st.color};font-size:${st.fontSize};font-weight:${st.fontWeight};text-align:${st.textAlign};`;
-  // готовые компоненты из библиотеки (kk-components.js)
-  if(KK.COMPONENTS && KK.COMPONENTS[b.type]) return KK.COMPONENTS[b.type].render(b, exp);
-  switch(b.type){
-    case 'heading':{
-      const lv = c.level||1;
-      return `<h${lv} class="cv-heading" style="${txtStyle}">${esc(c.text)}</h${lv}>`;
-    }
-    case 'text':
-      return `<div class="cv-text" style="${txtStyle}">${esc(c.text).replace(/\n/g,'<br>')}</div>`;
-    case 'code':{
-      if(exp){
-        return `<pre style="margin:0;border-radius:12px;height:100%;overflow:auto"><code class="language-${esc(c.language||'python')}">${esc(c.code)}</code></pre>`
-          + (c.caption?`<div style="font-size:13px;color:#64748b;margin-top:6px">${esc(c.caption)}</div>`:'');
-      }
-      return `<pre class="cv-code" style="margin:0;background:#10162B;padding:12px 16px;color:#a7f3d0;font-size:${st.fontSize};height:100%">${esc(c.code)}</pre>`;
-    }
-    case 'compiler':{
-      if(exp){
-        return `<div class="compiler" data-lang="python" style="height:100%">
-          <div class="compiler-header"><span class="lang-badge">Python — попробуй прямо здесь!</span>
-            <div class="compiler-actions"><button class="compiler-btn reset" type="button">↻ Сбросить</button><button class="compiler-btn run" type="button">▶ Запустить</button></div>
-          </div>
-          <div class="compiler-editor" contenteditable="true" spellcheck="false">${esc(c.code)}</div>
-          <div class="compiler-output"></div></div>`;
-      }
-      return `<div class="cv-compiler">
-        <div class="cv-compiler__bar"><span style="display:inline-flex;align-items:center;gap:6px">${icon('terminal',13)} Python</span><span class="run">▶ Запустить</span></div>
-        <div class="cv-compiler__code">${esc(c.code)}</div></div>`;
-    }
-    case 'terminal':
-      return `<div class="cv-terminal" style="background:#050912;padding:12px 16px;color:${st.color};font-size:${st.fontSize};height:100%;border:1px solid rgba(255,255,255,.06)">${esc(c.output)}</div>`;
-    case 'quote':
-      return `<div class="cv-quote" style="${txtStyle}">${esc(c.text)}${c.author?`<div style="font-size:.7em;color:#94A3C8;margin-top:6px;font-weight:400">— ${esc(c.author)}</div>`:''}</div>`;
-    case 'list':
-      return `<ul class="cv-list" style="${txtStyle}">${(c.items||[]).map(i=>`<li>${esc(i)}</li>`).join('')}</ul>`;
-    case 'steps':
-      return `<ol class="cv-steps" style="${txtStyle}">${(c.items||[]).map(i=>`<li>${esc(i)}</li>`).join('')}</ol>`;
-    case 'cards':
-      return `<div class="cv-cards" style="grid-template-columns:repeat(${c.cols||2},1fr)">${(c.cards||[]).map(cd=>`<div class="cv-card"><h4 style="color:${st.color}">${esc(cd.title)}</h4><p>${esc(cd.text)}</p></div>`).join('')}</div>`;
-    case 'image':
-      if(c.url) return `<img class="cv-img" src="${esc(c.url)}" alt="${esc(c.alt)}">`;
-      return `<div class="cv-img-ph">${icon('image',30)}Изображение<div style="font-size:11px">укажи URL в свойствах</div></div>`;
-    case 'video':
-      if(c.url && exp) return `<video class="cv-img" src="${esc(c.url)}" ${c.autoplay?'autoplay muted':''} ${c.loop?'loop':''} controls></video>`;
-      return `<div class="cv-video-ph">${icon('video',30)}Видео${c.url?'':'<div style="font-size:11px">укажи URL в свойствах</div>'}</div>`;
-    case 'question':
-      return `<div class="cv-question" style="${txtStyle}">${icon('help',46)}<div>${esc(c.text)}</div>${c.hint?`<div style="font-size:.55em;color:#94A3C8;font-weight:400;display:inline-flex;align-items:center;gap:5px">${icon('info',14)} ${esc(c.hint)}</div>`:''}</div>`;
-    case 'badge':
-      return `<div class="cv-badge" style="${txtStyle};background:${c.color};color:#fff;width:100%;height:100%;justify-content:center">${esc(c.text)}</div>`;
-    case 'divider':
-      return `<div class="cv-divider"><hr style="border-top-style:${c.lineStyle};border-top-width:${c.thickness};border-top-color:${st.color}"></div>`;
-    case 'emoji':
-      return `<div class="cv-emoji" style="font-size:${st.fontSize}">${esc(c.emoji)}</div>`;
-    case 'button':
-      return `<div class="cv-button"><span style="background:${c.color};font-size:${st.fontSize};font-weight:${st.fontWeight}">${esc(c.text)}</span></div>`;
-    case 'table':{
-      const head = `<tr>${(c.headers||[]).map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`;
-      const rows = (c.rows||[]).map(r=>`<tr>${r.map(cell=>`<td>${esc(cell)}</td>`).join('')}</tr>`).join('');
-      return `<table class="cv-table" style="font-size:${st.fontSize};color:${st.color}">${head}${rows}</table>`;
-    }
-  }
+  const def=KK.BLOCKS[b.type];
+  if(def && def.render) return def.render(b, exp);
   return '';
 }
 
@@ -277,46 +216,11 @@ function styleSection(b){
 // контент зависит от типа блока
 function contentSection(b){
   const c=b.content;
-  let inner='';
   const ta=(label,field,val)=>`<div class="fg"><label>${label}</label><textarea oninput="setContent('${field}',this.value)">${esc(val)}</textarea></div>`;
   const tx=(label,field,val)=>`<div class="fg"><label>${label}</label><input type="text" value="${esc(val)}" oninput="setContent('${field}',this.value)"></div>`;
-  switch(b.type){
-    case 'heading':
-      inner = tx('Текст','text',c.text)+`<div class="fg"><label>Уровень</label><select onchange="setContent('level',+this.value)">${[1,2,3,4].map(l=>`<option value="${l}" ${c.level===l?'selected':''}>H${l}</option>`).join('')}</select></div>`;
-      break;
-    case 'text': inner=ta('Текст','text',c.text); break;
-    case 'quote': inner=ta('Цитата','text',c.text)+tx('Автор','author',c.author||''); break;
-    case 'code': inner=ta('Код Python','code',c.code)+tx('Подпись','caption',c.caption||''); break;
-    case 'compiler': inner=ta('Код Python','code',c.code); break;
-    case 'terminal': inner=ta('Вывод','output',c.output); break;
-    case 'list': inner=ta('Пункты (каждый с новой строки)','__items',(c.items||[]).join('\n')); break;
-    case 'steps': inner=ta('Шаги (каждый с новой строки)','__items',(c.items||[]).join('\n')); break;
-    case 'cards':
-      inner=ta('Карточки (заголовок|текст, с новой строки)','__cards',(c.cards||[]).map(x=>x.title+'|'+x.text).join('\n'))
-        +`<div class="fg"><label>Колонок</label><select onchange="setContent('cols',+this.value)">${[1,2,3].map(n=>`<option value="${n}" ${c.cols===n?'selected':''}>${n}</option>`).join('')}</select></div>`;
-      break;
-    case 'image': inner=tx('URL картинки','url',c.url||'')+tx('Alt','alt',c.alt||'')+tx('Подпись','caption',c.caption||''); break;
-    case 'video': inner=tx('URL видео','url',c.url||'')
-        +`<div class="fg"><label><input type="checkbox" ${c.autoplay?'checked':''} onchange="setContent('autoplay',this.checked)" style="width:auto"> Автовоспроизведение</label></div>`
-        +`<div class="fg"><label><input type="checkbox" ${c.loop?'checked':''} onchange="setContent('loop',this.checked)" style="width:auto"> Зациклить</label></div>`;
-      break;
-    case 'question': inner=ta('Вопрос','text',c.text)+tx('Подсказка','hint',c.hint||''); break;
-    case 'badge': inner=tx('Текст','text',c.text)+colorRow('Цвет бейджа',c.color,"setContent('color',VAL)"); break;
-    case 'divider':
-      inner=`<div class="fg"><label>Стиль линии</label><select onchange="setContent('lineStyle',this.value)">${['solid','dashed','dotted'].map(s=>`<option ${c.lineStyle===s?'selected':''}>${s}</option>`).join('')}</select></div>`
-        +tx('Толщина (напр. 2px)','thickness',c.thickness);
-      break;
-    case 'emoji': inner=tx('Эмодзи','emoji',c.emoji); break;
-    case 'button': inner=tx('Текст','text',c.text)+tx('Ссылка','link',c.link||'')+colorRow('Цвет',c.color,"setContent('color',VAL)"); break;
-    case 'table':
-      inner=tx('Заголовки (через ;)','__headers',(c.headers||[]).join(';'))
-        +ta('Строки (ячейки через ; , строки с новой строки)','__rows',(c.rows||[]).map(r=>r.join(';')).join('\n'));
-      break;
-  }
-  // поля для готовых компонентов из библиотеки (kk-components.js)
-  if(!inner && KK.COMPONENTS && KK.COMPONENTS[b.type] && KK.COMPONENTS[b.type].fields){
-    inner = KK.COMPONENTS[b.type].fields(c, {ta, tx, colorRow});
-  }
+  const h={ta, tx, colorRow};
+  const def=KK.BLOCKS[b.type];
+  const inner=(def&&def.fields)?def.fields(c,h):'';
   return `<div class="section"><div class="section__title">${icon('type')}Контент</div>${inner}</div>`;
 }
 
