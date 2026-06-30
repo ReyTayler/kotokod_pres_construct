@@ -93,30 +93,39 @@ function getBlock(id){ return curSlide().blocks.find(b=>b.id===id); }
 
 // слайды
 function addSlide(){
-  snapshot();
-  KK.project.slides.push(newSlide());
-  KK.state.current = KK.project.slides.length-1;
-  KK.state.selected = [];
-  scheduleSave(); renderAll();
+  commit({
+    affects: ['all'],
+    mutate: function(){
+      KK.project.slides.push(newSlide());
+      KK.state.current = KK.project.slides.length-1;
+      KK.state.selected = [];
+    }
+  });
   showToast('Слайд добавлен','success');
 }
 function duplicateSlide(i){
-  snapshot();
-  const copy = JSON.parse(JSON.stringify(KK.project.slides[i]));
-  copy.id = uid('slide');
-  copy.blocks.forEach(b=>b.id=uid('block'));
-  KK.project.slides.splice(i+1,0,copy);
-  KK.state.current = i+1; KK.state.selected = [];
-  scheduleSave(); renderAll();
+  commit({
+    affects: ['all'],
+    mutate: function(){
+      const copy = JSON.parse(JSON.stringify(KK.project.slides[i]));
+      copy.id = uid('slide');
+      copy.blocks.forEach(b=>b.id=uid('block'));
+      KK.project.slides.splice(i+1,0,copy);
+      KK.state.current = i+1; KK.state.selected = [];
+    }
+  });
   showToast('Слайд продублирован','success');
 }
 function deleteSlide(i){
   if(KK.project.slides.length<=1){ showToast('Нельзя удалить последний слайд','error'); return; }
-  snapshot();
-  KK.project.slides.splice(i,1);
-  if(KK.state.current>=KK.project.slides.length) KK.state.current=KK.project.slides.length-1;
-  KK.state.selected=[];
-  scheduleSave(); renderAll();
+  commit({
+    affects: ['all'],
+    mutate: function(){
+      KK.project.slides.splice(i,1);
+      if(KK.state.current>=KK.project.slides.length) KK.state.current=KK.project.slides.length-1;
+      KK.state.selected=[];
+    }
+  });
   showToast('Слайд удалён');
 }
 function gotoSlide(i){
@@ -127,58 +136,111 @@ function gotoSlide(i){
 }
 function moveSlide(from,to){
   if(to<0||to>=KK.project.slides.length||from===to) return;
-  snapshot();
-  const [s]=KK.project.slides.splice(from,1);
-  KK.project.slides.splice(to,0,s);
-  KK.state.current=to;
-  scheduleSave(); renderAll();
+  commit({
+    affects: ['all'],
+    mutate: function(){
+      const [s]=KK.project.slides.splice(from,1);
+      KK.project.slides.splice(to,0,s);
+      KK.state.current=to;
+    }
+  });
 }
 
 // блоки
 function addBlockAt(type,x,y){
-  snapshot();
-  const b = newBlock(type,x,y);
-  curSlide().blocks.push(b);
-  KK.state.selected=[b.id];
-  scheduleSave(); renderAll();
+  commit({
+    affects: ['all'],
+    mutate: function(){
+      const b = newBlock(type,x,y);
+      curSlide().blocks.push(b);
+      KK.state.selected=[b.id];
+    }
+  });
 }
 function deleteSelected(){
   if(!KK.state.selected.length) return;
-  snapshot();
-  curSlide().blocks = curSlide().blocks.filter(b=>!KK.state.selected.includes(b.id));
-  KK.state.selected=[];
-  scheduleSave(); renderAll();
+  commit({
+    affects: ['all'],
+    mutate: function(){
+      curSlide().blocks = curSlide().blocks.filter(b=>!KK.state.selected.includes(b.id));
+      KK.state.selected=[];
+    }
+  });
 }
 function duplicateBlock(id){
   const b = getBlock(id); if(!b) return;
-  snapshot();
-  const c = JSON.parse(JSON.stringify(b));
-  c.id=uid('block'); c.x+=NUDGE_OFFSET; c.y+=NUDGE_OFFSET;
-  c.zIndex = topZ(curSlide())+1;
-  curSlide().blocks.push(c);
-  KK.state.selected=[c.id];
-  scheduleSave(); renderAll();
+  commit({
+    affects: ['all'],
+    mutate: function(){
+      const c = JSON.parse(JSON.stringify(b));
+      c.id=uid('block'); c.x+=NUDGE_OFFSET; c.y+=NUDGE_OFFSET;
+      c.zIndex = topZ(curSlide())+1;
+      curSlide().blocks.push(c);
+      KK.state.selected=[c.id];
+    }
+  });
 }
 function changeZ(id,dir){
   const b=getBlock(id); if(!b) return;
-  snapshot();
-  if(dir>0) b.zIndex = topZ(curSlide())+1;
-  else b.zIndex = Math.min(...curSlide().blocks.map(x=>x.zIndex||0))-1;
-  scheduleSave(); renderAll();
+  commit({
+    affects: ['all'],
+    mutate: function(){
+      if(dir>0) b.zIndex = topZ(curSlide())+1;
+      else b.zIndex = Math.min(...curSlide().blocks.map(x=>x.zIndex||0))-1;
+    }
+  });
 }
 
 
 function pasteClipboard(){
   if(!KK.state.clipboard||!KK.state.clipboard.length) return;
-  snapshot();
-  const ids=[];
-  const maxZ=topZ(curSlide());
-  KK.state.clipboard.forEach((src,i)=>{
-    const c=JSON.parse(JSON.stringify(src));
-    c.id=uid('block'); c.x+=NUDGE_OFFSET; c.y+=NUDGE_OFFSET; c.zIndex=maxZ+1+i;
-    curSlide().blocks.push(c); ids.push(c.id);
+  commit({
+    affects: ['stage','props'],
+    mutate: function(){
+      const ids=[];
+      const maxZ=topZ(curSlide());
+      KK.state.clipboard.forEach((src,i)=>{
+        const c=JSON.parse(JSON.stringify(src));
+        c.id=uid('block'); c.x+=NUDGE_OFFSET; c.y+=NUDGE_OFFSET; c.zIndex=maxZ+1+i;
+        curSlide().blocks.push(c); ids.push(c.id);
+      });
+      KK.state.selected=ids;
+    }
   });
-  KK.state.selected=ids;
-  scheduleSave(); renderStage(); renderProps();
-  showToast('📌 Вставлено: '+ids.length);
+  showToast('📌 Вставлено: '+KK.state.selected.length);
 }
+
+/* ============================================================
+   DISPATCH-ХЕЛПЕРЫ (батч-рендер + единая транзакция)
+   ============================================================ */
+
+// синхронный рендер заявленных областей
+function renderRegions(set){
+  if(!set || !set.size) return;
+  if(set.has('all')){ renderAll(); return; }
+  if(set.has('stage'))  renderStage();
+  if(set.has('slides')) renderSlidesList();
+  if(set.has('props'))  renderProps();
+}
+
+// батч-рендер через requestAnimationFrame (коалесинг быстрых правок в один кадр)
+function scheduleRender(regions){
+  if(!KK._renderQueue) KK._renderQueue = new Set();
+  (regions||[]).forEach(function(r){ KK._renderQueue.add(r); });
+  if(KK._rafId) return;
+  KK._rafId = requestAnimationFrame(function(){
+    var q = KK._renderQueue; KK._renderQueue = null; KK._rafId = 0;
+    renderRegions(q);
+  });
+}
+KK.scheduleRender = scheduleRender;
+
+// единая «транзакция»: снимок истории → мутация → автосохранение → СИНХРОННЫЙ рендер областей.
+// affects — массив из 'stage'|'slides'|'props'|'all'. history — ключ коалесинга снимка (необяз.).
+function commit(opts){
+  snapshot(opts && opts.history);
+  if(opts && opts.mutate) opts.mutate(KK.project);
+  scheduleSave();
+  renderRegions(new Set((opts && opts.affects) || ['stage','slides','props']));
+}
+KK.store = { commit: commit, scheduleRender: scheduleRender, renderRegions: renderRegions };

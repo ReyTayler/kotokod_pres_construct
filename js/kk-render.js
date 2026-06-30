@@ -364,7 +364,7 @@ function slideProps(){
 // --- сеттеры свойств (с историей и сохранением) ---
 function withBlock(fn, key){
   const b=getBlock(KK.state.selected[0]); if(!b) return;
-  snapshot(key); fn(b); scheduleSave(); renderStage(); renderSlidesList();
+  snapshot(key); fn(b); scheduleSave(); KK.scheduleRender(['stage','slides']);
 }
 function setBlockField(field,val){ withBlock(b=>b[field]=val, 'f:'+(KK.state.selected[0]||'')+':'+field); }
 function setStyle(prop,val){ withBlock(b=>b.style[prop]=val, 's:'+(KK.state.selected[0]||'')+':'+prop); }
@@ -378,8 +378,20 @@ function setContent(field,val){
     else b.content[field]=val;
   }, 'c:'+(KK.state.selected[0]||'')+':'+field);
 }
-function setBg(field,val){ snapshot('bg:'+KK.state.current+':'+field); curSlide().background[field]=val; scheduleSave(); renderStage(); renderSlidesList(); if(field==='type')renderProps(); }
-function setSlideField(field,val){ snapshot('sf:'+KK.state.current+':'+field); curSlide()[field]=val; scheduleSave(); }
+function setBg(field,val){
+  commit({
+    history: 'bg:'+KK.state.current+':'+field,
+    affects: field==='type' ? ['stage','slides','props'] : ['stage','slides'],
+    mutate: function(){ curSlide().background[field]=val; }
+  });
+}
+function setSlideField(field,val){
+  commit({
+    history: 'sf:'+KK.state.current+':'+field,
+    affects: [],
+    mutate: function(){ curSlide()[field]=val; }
+  });
+}
 
 function alignSelectedCenter(){
   if(!KK.state.selected.length){ showToast('Выберите блок','error'); return; }

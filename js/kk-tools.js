@@ -14,74 +14,83 @@
 function alignBlocks(mode){
   const blocks = KK.state.selected.map(getBlock).filter(Boolean);
   if(!blocks.length){ showToast('Выберите блок','error'); return; }
-  snapshot();
-  if(blocks.length === 1){
-    const b = blocks[0];
-    if(mode==='left')         b.x = 0;
-    else if(mode==='right')   b.x = STAGE_W - b.width;
-    else if(mode==='hcenter') b.x = Math.round(STAGE_W/2 - b.width/2);
-    else if(mode==='top')     b.y = 0;
-    else if(mode==='bottom')  b.y = STAGE_H - b.height;
-    else if(mode==='vcenter') b.y = Math.round(STAGE_H/2 - b.height/2);
-  } else {
-    const minX = Math.min(...blocks.map(b=>b.x));
-    const maxX = Math.max(...blocks.map(b=>b.x + b.width));
-    const minY = Math.min(...blocks.map(b=>b.y));
-    const maxY = Math.max(...blocks.map(b=>b.y + b.height));
-    const cx = (minX+maxX)/2, cy = (minY+maxY)/2;
-    blocks.forEach(b=>{
-      if(mode==='left')         b.x = Math.round(minX);
-      else if(mode==='right')   b.x = Math.round(maxX - b.width);
-      else if(mode==='hcenter') b.x = Math.round(cx - b.width/2);
-      else if(mode==='top')     b.y = Math.round(minY);
-      else if(mode==='bottom')  b.y = Math.round(maxY - b.height);
-      else if(mode==='vcenter') b.y = Math.round(cy - b.height/2);
-    });
-  }
-  scheduleSave(); renderStage(); renderProps();
+  commit({
+    affects: ['stage','props'],
+    mutate: function(){
+      if(blocks.length === 1){
+        const b = blocks[0];
+        if(mode==='left')         b.x = 0;
+        else if(mode==='right')   b.x = STAGE_W - b.width;
+        else if(mode==='hcenter') b.x = Math.round(STAGE_W/2 - b.width/2);
+        else if(mode==='top')     b.y = 0;
+        else if(mode==='bottom')  b.y = STAGE_H - b.height;
+        else if(mode==='vcenter') b.y = Math.round(STAGE_H/2 - b.height/2);
+      } else {
+        const minX = Math.min(...blocks.map(b=>b.x));
+        const maxX = Math.max(...blocks.map(b=>b.x + b.width));
+        const minY = Math.min(...blocks.map(b=>b.y));
+        const maxY = Math.max(...blocks.map(b=>b.y + b.height));
+        const cx = (minX+maxX)/2, cy = (minY+maxY)/2;
+        blocks.forEach(b=>{
+          if(mode==='left')         b.x = Math.round(minX);
+          else if(mode==='right')   b.x = Math.round(maxX - b.width);
+          else if(mode==='hcenter') b.x = Math.round(cx - b.width/2);
+          else if(mode==='top')     b.y = Math.round(minY);
+          else if(mode==='bottom')  b.y = Math.round(maxY - b.height);
+          else if(mode==='vcenter') b.y = Math.round(cy - b.height/2);
+        });
+      }
+    }
+  });
 }
 
 // axis: 'h' | 'v' — равные промежутки между блоками (крайние на месте)
 function distributeBlocks(axis){
   const blocks = KK.state.selected.map(getBlock).filter(Boolean);
   if(blocks.length < 3){ showToast('Нужно выбрать ≥3 блоков','error'); return; }
-  snapshot();
-  if(axis === 'h'){
-    blocks.sort((a,b)=>a.x - b.x);
-    const left = blocks[0].x;
-    const last = blocks[blocks.length-1];
-    const right = last.x + last.width;
-    const totalW = blocks.reduce((s,b)=>s + b.width, 0);
-    const gap = (right - left - totalW) / (blocks.length - 1);
-    let x = left;
-    blocks.forEach(b=>{ b.x = Math.round(x); x += b.width + gap; });
-  } else {
-    blocks.sort((a,b)=>a.y - b.y);
-    const top = blocks[0].y;
-    const last = blocks[blocks.length-1];
-    const bottom = last.y + last.height;
-    const totalH = blocks.reduce((s,b)=>s + b.height, 0);
-    const gap = (bottom - top - totalH) / (blocks.length - 1);
-    let y = top;
-    blocks.forEach(b=>{ b.y = Math.round(y); y += b.height + gap; });
-  }
-  scheduleSave(); renderStage(); renderProps();
+  commit({
+    affects: ['stage','props'],
+    mutate: function(){
+      if(axis === 'h'){
+        blocks.sort((a,b)=>a.x - b.x);
+        const left = blocks[0].x;
+        const last = blocks[blocks.length-1];
+        const right = last.x + last.width;
+        const totalW = blocks.reduce((s,b)=>s + b.width, 0);
+        const gap = (right - left - totalW) / (blocks.length - 1);
+        let x = left;
+        blocks.forEach(b=>{ b.x = Math.round(x); x += b.width + gap; });
+      } else {
+        blocks.sort((a,b)=>a.y - b.y);
+        const top = blocks[0].y;
+        const last = blocks[blocks.length-1];
+        const bottom = last.y + last.height;
+        const totalH = blocks.reduce((s,b)=>s + b.height, 0);
+        const gap = (bottom - top - totalH) / (blocks.length - 1);
+        let y = top;
+        blocks.forEach(b=>{ b.y = Math.round(y); y += b.height + gap; });
+      }
+    }
+  });
 }
 
 // дублировать все выбранные блоки (со смещением)
 function duplicateSelected(){
   const blocks = KK.state.selected.map(getBlock).filter(Boolean);
   if(!blocks.length) return;
-  snapshot();
-  let maxZ = topZ(curSlide());
-  const ids = [];
-  blocks.forEach(src=>{
-    const c = JSON.parse(JSON.stringify(src));
-    c.id = uid('block'); c.x += NUDGE_OFFSET; c.y += NUDGE_OFFSET; c.zIndex = ++maxZ;
-    curSlide().blocks.push(c); ids.push(c.id);
+  commit({
+    affects: ['stage','props'],
+    mutate: function(){
+      let maxZ = topZ(curSlide());
+      const ids = [];
+      blocks.forEach(src=>{
+        const c = JSON.parse(JSON.stringify(src));
+        c.id = uid('block'); c.x += NUDGE_OFFSET; c.y += NUDGE_OFFSET; c.zIndex = ++maxZ;
+        curSlide().blocks.push(c); ids.push(c.id);
+      });
+      KK.state.selected = ids;
+    }
   });
-  KK.state.selected = ids;
-  scheduleSave(); renderStage(); renderProps();
 }
 
 // HTML-секция выравнивания для панели свойств (count = число выбранных)
