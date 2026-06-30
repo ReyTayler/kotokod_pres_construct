@@ -68,6 +68,12 @@ function attachBlockEvents(){
   });
 }
 
+// завершение жеста: либо фиксируем (save+рендер), либо откатываем лишний снимок истории
+function endGesture(changed){
+  if(changed){ scheduleSave(); renderProps(); renderSlidesList(); }
+  else { KK.state.undoStack.pop(); updateHistoryButtons(); }
+}
+
 // перемещение (с поддержкой нескольких выбранных)
 function startDrag(e, id){
   const start = { x:e.clientX, y:e.clientY };
@@ -101,8 +107,7 @@ function startDrag(e, id){
     document.removeEventListener('pointermove',move);
     document.removeEventListener('pointerup',up);
     clearGuides();
-    if(moved){ scheduleSave(); renderProps(); renderSlidesList(); }
-    else { KK.state.undoStack.pop(); updateHistoryButtons(); } // не было движения — откатываем лишний снимок
+    endGesture(moved);
   }
   document.addEventListener('pointermove',move);
   document.addEventListener('pointerup',up);
@@ -137,8 +142,7 @@ function startResize(e, id, corner){
   function up(){
     document.removeEventListener('pointermove',move);
     document.removeEventListener('pointerup',up);
-    if(changed){ scheduleSave(); renderProps(); renderSlidesList(); }
-    else { KK.state.undoStack.pop(); updateHistoryButtons(); }
+    endGesture(changed);
   }
   document.addEventListener('pointermove',move);
   document.addEventListener('pointerup',up);
@@ -164,8 +168,7 @@ function startRotate(e, id){
   function up(){
     document.removeEventListener('pointermove',move);
     document.removeEventListener('pointerup',up);
-    if(changed){ scheduleSave(); renderProps(); renderSlidesList(); }
-    else { KK.state.undoStack.pop(); updateHistoryButtons(); }   // не было движения — откатываем лишний снимок
+    endGesture(changed);
   }
   document.addEventListener('pointermove',move);
   document.addEventListener('pointerup',up);
@@ -443,10 +446,19 @@ function commitGeometryFromDOM(){
   scheduleSave(); renderProps(); renderSlidesList();
 }
 
+// единая точка входа к взаимодействиям (за ней — Moveable-путь или запасной pointer-путь)
+KK.interactions = {
+  setup:  setupInteractions,
+  sync:   syncInteractions,
+  attach: attachBlockEvents,
+  hasMoveable: function(){ return !!KK.state.HAS_MOVEABLE; }
+};
+
 // --- Экспорт в window ---
-// Приватные (только внутри файла): toStageCoords, startDrag, startResize, startRotate,
-//   computeSnap, drawGuides, clearGuides, CANVAS_MARGIN, ZOOM_MIN, ZOOM_MAX,
-//   centerScroll, qSel, otherBlockEls, commitGeometryFromDOM
+// Приватные (только внутри файла): toStageCoords, startDrag, startResize,
+//   startRotate, endGesture, computeSnap, drawGuides, clearGuides,
+//   CANVAS_MARGIN, ZOOM_MIN, ZOOM_MAX, centerScroll, qSel, otherBlockEls,
+//   commitGeometryFromDOM
 window.initCanvasDrop = initCanvasDrop;
 window.attachBlockEvents = attachBlockEvents;
 window.attachSlideDnD = attachSlideDnD;
