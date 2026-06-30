@@ -9,13 +9,13 @@ function download(filename, content, mime){
 
 function exportHTML(){
   try{
-    download((KK.project.name||'lesson').replace(/\s+/g,'_')+'.html', KK.Export.buildPresentation(KK.project), 'text/html;charset=utf-8');
+    download(projectSlug()+'.html', KK.Export.buildPresentation(KK.project), 'text/html;charset=utf-8');
     showToast('📥 HTML-презентация скачана','success');
   }catch(e){ showToast('❌ Ошибка экспорта: '+e.message,'error'); }
 }
 
 function exportJSON(){
-  download((KK.project.name||'lesson').replace(/\s+/g,'_')+'.json', JSON.stringify(KK.project,null,2), 'application/json');
+  download(projectSlug()+'.json', JSON.stringify(KK.project,null,2), 'application/json');
   showToast('🧩 JSON проекта сохранён','success');
 }
 function importJSON(){ document.getElementById('fileInput').click(); }
@@ -60,7 +60,7 @@ async function exportZIP(){
       {name:'lesson.json', data:JSON.stringify(KK.project,null,2)},
       {name:'README.txt', data:'Урок Котокод. Открой index.html в браузере.\nСоздано в КОТОКОД Конструкторе.'}
     ];
-    const fname=(KK.project.name||'lesson').replace(/\s+/g,'_')+'.zip';
+    const fname=projectSlug()+'.zip';
     if(KK.state.HAS_JSZIP){
       // JSZip — со сжатием, надёжнее самописного store-метода
       const zip=new JSZip();
@@ -99,7 +99,7 @@ async function exportPDF(){
     }
     holder.remove();
     if(KK.state.HAS_MOVEABLE) document.body.classList.add('use-moveable');
-    pdf.save((KK.project.name||'lesson').replace(/\s+/g,'_')+'.pdf');
+    pdf.save(projectSlug()+'.pdf');
     showToast('📄 PDF готов','success');
   }catch(e){ if(KK.state.HAS_MOVEABLE) document.body.classList.add('use-moveable'); showToast('❌ Ошибка PDF: '+e.message,'error'); }
 }

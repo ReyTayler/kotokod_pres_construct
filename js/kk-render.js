@@ -221,7 +221,7 @@ function numField(label,val,oninput){
 function posSection(b){
   return `<div class="section"><div class="section__title">${icon('move')}Позиция и размер</div>
     <div class="grid2">
-      ${numField('X','x'in b?b.x:0,"setBlockField('x',+this.value)")}
+      ${numField('X',b.x,"setBlockField('x',+this.value)")}
       ${numField('Y',b.y,"setBlockField('y',+this.value)")}
     </div>
     <div class="grid2" style="margin-top:8px">
@@ -377,7 +377,6 @@ function setContent(field,val){
     else if(KK.parseField && KK.parseField(b,field,val)){ /* массивные поля компонентов */ }
     else b.content[field]=val;
   }, 'c:'+(KK.state.selected[0]||'')+':'+field);
-  renderSlidesList();
 }
 function setBg(field,val){ snapshot('bg:'+KK.state.current+':'+field); curSlide().background[field]=val; scheduleSave(); renderStage(); renderSlidesList(); if(field==='type')renderProps(); }
 function setSlideField(field,val){ snapshot('sf:'+KK.state.current+':'+field); curSlide()[field]=val; scheduleSave(); }

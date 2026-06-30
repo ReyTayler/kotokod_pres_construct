@@ -293,7 +293,6 @@ function toggleGrid(){
 }
 
 // панорамирование доски: инструмент «✋ Холст», зажатый Пробел или средняя кнопка мыши
-function isTyping(){ const a=document.activeElement; return a && (a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable); }
 function initPan(){
   const scroll=document.getElementById('canvasScroll');
   let panning=false, sx=0, sy=0, sl=0, st0=0, pid=null;
@@ -331,7 +330,7 @@ function initCanvasZoom(){
   let rt=null;
   window.addEventListener('resize', ()=>{
     clearTimeout(rt);
-    rt=setTimeout(()=>{ if(KK.state.zoomFit) fitToWidth(); else applyZoom(); }, 120);
+    rt=setTimeout(()=>{ if(KK.state.zoomFit) fitToWidth(); else applyZoom(); }, RESIZE_DEBOUNCE);
   });
 }
 
@@ -414,13 +413,13 @@ function setupInteractions(){
     KK.state.moveableInstance.on('clickGroup', e=> KK.state.selectoInstance.clickTarget(e.inputEvent, e.inputTarget));
   }
 }
-function q(sel){ return document.querySelector(sel); }
+function qSel(sel){ return document.querySelector(sel); }
 function otherBlockEls(){ return [...document.querySelectorAll('.cblock')].filter(el=>!KK.state.selected.includes(el.dataset.id)); }
 
 // переназначить цели Moveable на актуальные DOM-узлы (после любого renderStage)
 function syncInteractions(){
   if(!KK.state.moveableInstance) return;
-  const targets = KK.state.selected.map(id=>q('.cblock[data-id="'+id+'"]')).filter(Boolean);
+  const targets = KK.state.selected.map(id=>qSel('.cblock[data-id="'+id+'"]')).filter(Boolean);
   KK.state.moveableInstance.target = targets;
   KK.state.moveableInstance.elementGuidelines = otherBlockEls();
   KK.state.moveableInstance.snapGridWidth = KK.state.grid?GRID:0;
@@ -430,7 +429,7 @@ function syncInteractions(){
 // считать геометрию из DOM обратно в данные блоков
 function commitGeometryFromDOM(){
   KK.state.selected.forEach(id=>{
-    const el=q('.cblock[data-id="'+id+'"]'), b=getBlock(id);
+    const el=qSel('.cblock[data-id="'+id+'"]'), b=getBlock(id);
     if(!el||!b) return;
     b.x=Math.round(parseFloat(el.style.left)||b.x);
     b.y=Math.round(parseFloat(el.style.top)||b.y);

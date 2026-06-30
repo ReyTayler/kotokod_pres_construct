@@ -103,8 +103,7 @@ function applyTemplate(key){
 // библиотека готовых компонентов — превью + вставка по клику
 function libCard(type){
   const def = KK.BLOCKS[type]; if(!def) return '';
-  const b = { id:'lib_'+type, type, x:0, y:0, width:def.w, height:def.h, zIndex:1, rotation:0,
-    content: JSON.parse(JSON.stringify(def.content)), style: JSON.parse(JSON.stringify(def.style)) };
+  const b = synthBlock(type, { id:'lib_'+type });
   const s = Math.min(1, 188/def.w, 116/def.h);     // вписать в превью-окно карточки
   let inner=''; try { inner = renderContent(b, false); } catch(e){ inner=''; }
   return `<div class="lib-card" data-search="${esc(def.label)} ${esc(type)}" onclick="addFromLibrary('${type}')" title="Добавить «${esc(def.label)}» на слайд">
@@ -137,8 +136,7 @@ function addFromLibrary(type){
    ============================================================ */
 function initHotkeys(){
   document.addEventListener('keydown', e=>{
-    const a=document.activeElement;
-    const typing = a && (a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable);
+    const typing = isTyping();
     const ctrl = e.ctrlKey||e.metaKey;
     // буква по физической клавише (e.code), а не по символу: иначе при русской
     // раскладке Ctrl+Z/C/V/… и V/H не срабатывают (e.key даёт кириллицу).
@@ -186,7 +184,7 @@ function showToast(msg, type){
   const ic = type==='success' ? 'check' : type==='error' ? 'alert' : 'info';
   t.innerHTML = icon(ic,18)+'<span>'+esc(clean)+'</span>';
   t.className='toast '+(type||'')+' show';
-  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2600);
+  clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),TOAST_MS);
 }
 
 function demoProject(){
@@ -207,9 +205,7 @@ function demoProject(){
 }
 // версия newBlock без зависимости от curSlide (для демо)
 function newBlockRaw(type,x,y,text){
-  const def=KK.BLOCKS[type];
-  const b={ id:uid('block'),type,x,y,width:def.w,height:def.h,zIndex:1,rotation:0,
-    content:JSON.parse(JSON.stringify(def.content)), style:JSON.parse(JSON.stringify(def.style)) };
+  const b=synthBlock(type,{x:x,y:y});
   if(text) b.content.text=text;
   return b;
 }

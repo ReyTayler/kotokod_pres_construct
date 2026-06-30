@@ -80,8 +80,7 @@
 (function(){
   function previewBox(t){
     const def = KK.BLOCKS[t]; if(!def) return '';
-    const b = { id:'pv_'+t, type:t, x:0, y:0, width:def.w, height:def.h, zIndex:1, rotation:0,
-      content: JSON.parse(JSON.stringify(def.content)), style: JSON.parse(JSON.stringify(def.style)) };
+    const b = synthBlock(t, { id:'pv_'+t });
     const maxW = 380, maxH = 240;
     const s = Math.min(1, maxW/def.w, maxH/def.h);
     let inner = '';

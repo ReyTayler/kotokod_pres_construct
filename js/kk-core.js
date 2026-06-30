@@ -24,7 +24,6 @@ KK.state = {
   redoStack:        [],
   // автосохранение
   saveTimer:        null,
-  rafPending:       false,
   // инстансы внешних библиотек
   moveableInstance: null,
   selectoInstance:  null,
@@ -52,6 +51,12 @@ const SNAP = 7;                           // порог притяжения, px
 const MIN_SIZE = 40;                      // минимальный размер блока
 const STORE_KEY = 'kotokod_constructor_v2';
 const HISTORY_LIMIT = 50;
+// Именованные магические числа
+const SAVE_DEBOUNCE   = 350;   // мс задержки перед записью в localStorage
+const COALESCE_MS     = 700;   // окно коалесинга снимков истории (серии правок)
+const TOAST_MS        = 2600;  // мс до автоскрытия уведомления
+const RESIZE_DEBOUNCE = 120;   // мс задержки перерисовки при изменении размера окна
+const NUDGE_OFFSET    = 20;    // смещение дубля / вставки относительно оригинала, px
 
 // Палитра бренда — для быстрых сватчей в панели свойств
 const SWATCHES = ['#FFFFFF','#EEF3FF','#94A3C8','#4F59F9','#50DCFE','#8112FF','#7EED00','#15171F','#0A0E1A','transparent'];
@@ -152,8 +157,7 @@ function paintIcons(root){
    2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
    ============================================================ */
 
-// Инстансы готовых библиотек (если загрузились с CDN)
-// Флаги наличия библиотек. ВАЖНО: вычисляются в init() (после defer-загрузки), а не при парсинге.
+// Флаги наличия библиотек (локально из assets/vendor). ВАЖНО: вычисляются в init() (после defer-загрузки), а не при парсинге.
 function detectLibs(){
   KK.state.HAS_MOVEABLE = !!window.Moveable;
   KK.state.HAS_SELECTO  = !!window.Selecto;
@@ -176,3 +180,28 @@ function frameStyle(b){
     + `transform:rotate(${b.rotation||0}deg);background:${st.background};border-radius:${st.borderRadius};`
     + `box-shadow:${st.boxShadow};opacity:${st.opacity!=null?st.opacity:1};padding:${st.padding};`;
 }
+
+// Возвращает максимальный zIndex среди блоков слайда (0 если блоков нет).
+function topZ(slide){ return slide.blocks.reduce(function(m,b){ return Math.max(m,b.zIndex||0); },0); }
+
+// Безопасный slug имени проекта для имён скачиваемых файлов.
+function projectSlug(){ return (KK.project.name||'lesson').replace(/\s+/g,'_'); }
+
+// Базовая конструкция блока: дефолты из KK.BLOCKS[type] + перекрытие через overrides.
+// Глубоко клонирует content и style. Поля id/x/y/zIndex/rotation доступны через overrides.
+function synthBlock(type, overrides){
+  var def = KK.BLOCKS[type];
+  var base = {
+    id: uid('block'), type: type,
+    x: 0, y: 0,
+    width: def.w, height: def.h,
+    zIndex: 1, rotation: 0,
+    content: JSON.parse(JSON.stringify(def.content)),
+    style: JSON.parse(JSON.stringify(def.style))
+  };
+  if(overrides) Object.assign(base, overrides);
+  return base;
+}
+
+// Проверяет, находится ли фокус в поле ввода (чтобы не перехватывать горячие клавиши).
+function isTyping(){ var a=document.activeElement; return a && (a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable); }

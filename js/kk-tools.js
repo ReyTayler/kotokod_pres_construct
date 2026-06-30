@@ -73,11 +73,11 @@ function duplicateSelected(){
   const blocks = KK.state.selected.map(getBlock).filter(Boolean);
   if(!blocks.length) return;
   snapshot();
-  let maxZ = curSlide().blocks.reduce((m,b)=>Math.max(m,b.zIndex||0), 0);
+  let maxZ = topZ(curSlide());
   const ids = [];
   blocks.forEach(src=>{
     const c = JSON.parse(JSON.stringify(src));
-    c.id = uid('block'); c.x += 20; c.y += 20; c.zIndex = ++maxZ;
+    c.id = uid('block'); c.x += NUDGE_OFFSET; c.y += NUDGE_OFFSET; c.zIndex = ++maxZ;
     curSlide().blocks.push(c); ids.push(c.id);
   });
   KK.state.selected = ids;

@@ -23,7 +23,7 @@ function scheduleSave(){
     }catch(e){ showToast('Ошибка сохранения (нет места?)','error'); }
     el.classList.remove('saving');
     document.getElementById('saveLabel').textContent = 'Сохранено';
-  }, 350);
+  }, SAVE_DEBOUNCE);
 }
 function saveNow(){ scheduleSave(); showToast('Урок сохранён','success'); }
 
@@ -35,7 +35,7 @@ function snapshot(key){
   const C = KK.state._coalesce;
   if(key){
     const now = Date.now();
-    if(C.key===key && (now - C.t) < 700){ C.t = now; return; }
+    if(C.key===key && (now - C.t) < COALESCE_MS){ C.t = now; return; }
     C.key = key; C.t = now;
   } else {
     C.key = null;  // обычное действие завершает любую серию
@@ -74,16 +74,11 @@ function updateHistoryButtons(){
 // фабрики
 function newBlock(type, x, y){
   const def = KK.BLOCKS[type];
-  const slide = curSlide();
-  const maxZ = slide.blocks.reduce((m,b)=>Math.max(m,b.zIndex||0), 0);
-  return {
-    id: uid('block'), type,
-    x: Math.round((x!=null?x:STAGE_W/2 - def.w/2)),
-    y: Math.round((y!=null?y:STAGE_H/2 - def.h/2)),
-    width: def.w, height: def.h, zIndex: maxZ+1, rotation:0,
-    content: JSON.parse(JSON.stringify(def.content)),
-    style: JSON.parse(JSON.stringify(def.style))
-  };
+  return synthBlock(type, {
+    x: Math.round(x!=null?x:STAGE_W/2 - def.w/2),
+    y: Math.round(y!=null?y:STAGE_H/2 - def.h/2),
+    zIndex: topZ(curSlide())+1
+  });
 }
 function newSlide(){
   return {
@@ -158,8 +153,8 @@ function duplicateBlock(id){
   const b = getBlock(id); if(!b) return;
   snapshot();
   const c = JSON.parse(JSON.stringify(b));
-  c.id=uid('block'); c.x+=20; c.y+=20;
-  c.zIndex = curSlide().blocks.reduce((m,x)=>Math.max(m,x.zIndex||0),0)+1;
+  c.id=uid('block'); c.x+=NUDGE_OFFSET; c.y+=NUDGE_OFFSET;
+  c.zIndex = topZ(curSlide())+1;
   curSlide().blocks.push(c);
   KK.state.selected=[c.id];
   scheduleSave(); renderAll();
@@ -167,9 +162,8 @@ function duplicateBlock(id){
 function changeZ(id,dir){
   const b=getBlock(id); if(!b) return;
   snapshot();
-  const zs = curSlide().blocks.map(x=>x.zIndex||0);
-  if(dir>0) b.zIndex = Math.max(...zs)+1;
-  else b.zIndex = Math.min(...zs)-1;
+  if(dir>0) b.zIndex = topZ(curSlide())+1;
+  else b.zIndex = Math.min(...curSlide().blocks.map(x=>x.zIndex||0))-1;
   scheduleSave(); renderAll();
 }
 
@@ -178,10 +172,10 @@ function pasteClipboard(){
   if(!KK.state.clipboard||!KK.state.clipboard.length) return;
   snapshot();
   const ids=[];
-  const maxZ=curSlide().blocks.reduce((m,b)=>Math.max(m,b.zIndex||0),0);
+  const maxZ=topZ(curSlide());
   KK.state.clipboard.forEach((src,i)=>{
     const c=JSON.parse(JSON.stringify(src));
-    c.id=uid('block'); c.x+=20; c.y+=20; c.zIndex=maxZ+1+i;
+    c.id=uid('block'); c.x+=NUDGE_OFFSET; c.y+=NUDGE_OFFSET; c.zIndex=maxZ+1+i;
     curSlide().blocks.push(c); ids.push(c.id);
   });
   KK.state.selected=ids;
