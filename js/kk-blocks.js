@@ -1,4 +1,6 @@
+(function(){
 "use strict";
+var KK = (window.KK = window.KK || {});
 /* ============================================================
    3. ТИПЫ БЛОКОВ (реестр: дефолты, размеры, рендер, поля)
    ============================================================ */
@@ -191,3 +193,8 @@ KK.BLOCKS = {
 
 // порядок блоков в палитре
 const PALETTE_ORDER = ['heading','text','code','compiler','terminal','quote','list','steps','cards','image','video','question','badge','divider','emoji','button','table'];
+
+// --- Экспорт в window ---
+window.baseStyle = baseStyle;
+window.PALETTE_ORDER = PALETTE_ORDER;
+})();

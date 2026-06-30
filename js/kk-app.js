@@ -1,4 +1,6 @@
+(function(){
 "use strict";
+var KK = (window.KK = window.KK || {});
 /* ============================================================
    9. ПРЕДПРОСМОТР + ШАБЛОНЫ
    ============================================================ */
@@ -244,3 +246,15 @@ function init(){
 }
 
 document.addEventListener('DOMContentLoaded', init);
+
+// --- Экспорт в window ---
+// Приватные (только внутри файла): focusDeck, onPreviewFsChange, TEMPLATES,
+//   libCard, initHotkeys, demoProject, newBlockRaw, init
+window.openPreview = openPreview;
+window.closeModal = closeModal;
+window.openTemplates = openTemplates;
+window.applyTemplate = applyTemplate;
+window.openLibrary = openLibrary;
+window.addFromLibrary = addFromLibrary;
+window.showToast = showToast;
+})();

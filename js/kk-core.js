@@ -1,3 +1,4 @@
+(function(){
 "use strict";
 /* ============================================================
    КОТОКОД · kk-core.js
@@ -205,3 +206,17 @@ function synthBlock(type, overrides){
 
 // Проверяет, находится ли фокус в поле ввода (чтобы не перехватывать горячие клавиши).
 function isTyping(){ var a=document.activeElement; return a && (a.tagName==='INPUT'||a.tagName==='TEXTAREA'||a.isContentEditable); }
+
+// --- Экспорт в window (нужны другим файлам и inline-обработчикам) ---
+window.STAGE_W = STAGE_W; window.STAGE_H = STAGE_H;
+window.GRID = GRID; window.SNAP = SNAP; window.MIN_SIZE = MIN_SIZE;
+window.STORE_KEY = STORE_KEY; window.HISTORY_LIMIT = HISTORY_LIMIT;
+window.SAVE_DEBOUNCE = SAVE_DEBOUNCE; window.COALESCE_MS = COALESCE_MS;
+window.TOAST_MS = TOAST_MS; window.RESIZE_DEBOUNCE = RESIZE_DEBOUNCE;
+window.NUDGE_OFFSET = NUDGE_OFFSET;
+window.SWATCHES = SWATCHES; window.GRADIENTS = GRADIENTS;
+window.icon = icon; window.paintIcons = paintIcons; window.detectLibs = detectLibs;
+window.esc = esc; window.uid = uid; window.clamp = clamp; window.nowISO = nowISO;
+window.frameStyle = frameStyle; window.topZ = topZ; window.projectSlug = projectSlug;
+window.synthBlock = synthBlock; window.isTyping = isTyping;
+})();

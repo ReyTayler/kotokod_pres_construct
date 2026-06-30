@@ -1,4 +1,6 @@
+(function(){
 "use strict";
+var KK = (window.KK = window.KK || {});
 /* ============================================================
    КОТОКОД · kk-tools.js
    Продакшн-инструменты редактора для школы:
@@ -214,3 +216,18 @@ function filterLibrary(q){
     sec.style.display = any ? '' : 'none';
   });
 }
+
+// --- Экспорт в window ---
+// Приватные (только внутри файла): LESSONS_KEY, LESSON_PREFIX,
+//   getLessonsIndex, setLessonsIndex, fmtDate, renderLessons
+window.alignBlocks = alignBlocks;
+window.distributeBlocks = distributeBlocks;
+window.duplicateSelected = duplicateSelected;
+window.alignSection = alignSection;
+window.saveLessonAs = saveLessonAs;
+window.updateLesson = updateLesson;
+window.openLesson = openLesson;
+window.deleteLesson = deleteLesson;
+window.openLessons = openLessons;
+window.filterLibrary = filterLibrary;
+})();

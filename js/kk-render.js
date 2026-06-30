@@ -1,4 +1,6 @@
+(function(){
 "use strict";
+var KK = (window.KK = window.KK || {});
 /* ============================================================
    5. РЕНДЕРИНГ
    ============================================================ */
@@ -303,3 +305,22 @@ function alignSelectedCenter(){
   KK.state.selected.forEach(id=>{ const b=getBlock(id); b.x=Math.round(STAGE_W/2-b.width/2); });
   scheduleSave(); renderStage(); renderProps();
 }
+
+// --- Экспорт в window ---
+// Приватные (только внутри файла): slideTitle, thumbHTML, numField, posSection,
+//   styleSection, actionsSection, slideProps, withBlock, colorRow
+window.renderAll = renderAll;
+window.renderSlidesList = renderSlidesList;
+window.renderPalette = renderPalette;
+window.renderStage = renderStage;
+window.blockHTML = blockHTML;
+window.renderContent = renderContent;
+window.renderProps = renderProps;
+window.contentSection = contentSection;
+window.setBlockField = setBlockField;
+window.setStyle = setStyle;
+window.setContent = setContent;
+window.setBg = setBg;
+window.setSlideField = setSlideField;
+window.alignSelectedCenter = alignSelectedCenter;
+})();

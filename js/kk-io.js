@@ -1,4 +1,6 @@
+(function(){
 "use strict";
+var KK = (window.KK = window.KK || {});
 function download(filename, content, mime){
   const blob = content instanceof Blob ? content : new Blob([content], {type:mime||'text/plain;charset=utf-8'});
   const url=URL.createObjectURL(blob);
@@ -103,3 +105,12 @@ async function exportPDF(){
     showToast('📄 PDF готов','success');
   }catch(e){ if(KK.state.HAS_MOVEABLE) document.body.classList.add('use-moveable'); showToast('❌ Ошибка PDF: '+e.message,'error'); }
 }
+
+// --- Экспорт в window ---
+// Приватные (только внутри файла): download, crc32, makeZip
+window.exportHTML = exportHTML;
+window.exportJSON = exportJSON;
+window.importJSON = importJSON;
+window.exportZIP = exportZIP;
+window.exportPDF = exportPDF;
+})();

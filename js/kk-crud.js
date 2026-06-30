@@ -1,4 +1,6 @@
+(function(){
 "use strict";
+var KK = (window.KK = window.KK || {});
 /* ============================================================
    4. УПРАВЛЕНИЕ СОСТОЯНИЕМ (CRUD + история)
    ============================================================ */
@@ -244,3 +246,29 @@ function commit(opts){
   renderRegions(new Set((opts && opts.affects) || ['stage','slides','props']));
 }
 KK.store = { commit: commit, scheduleRender: scheduleRender, renderRegions: renderRegions };
+
+// --- Экспорт в window ---
+// Приватные (только внутри файла): fixSelectionAfterRestore, renderRegions, scheduleRender
+window.loadState = loadState;
+window.scheduleSave = scheduleSave;
+window.saveNow = saveNow;
+window.snapshot = snapshot;
+window.undo = undo;
+window.redo = redo;
+window.updateHistoryButtons = updateHistoryButtons;
+window.newBlock = newBlock;
+window.newSlide = newSlide;
+window.curSlide = curSlide;
+window.getBlock = getBlock;
+window.addSlide = addSlide;
+window.duplicateSlide = duplicateSlide;
+window.deleteSlide = deleteSlide;
+window.gotoSlide = gotoSlide;
+window.moveSlide = moveSlide;
+window.addBlockAt = addBlockAt;
+window.deleteSelected = deleteSelected;
+window.duplicateBlock = duplicateBlock;
+window.changeZ = changeZ;
+window.pasteClipboard = pasteClipboard;
+window.commit = commit;
+})();

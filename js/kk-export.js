@@ -1,4 +1,6 @@
+(function(){
 "use strict";
+var KK = (window.KK = window.KK || {});
 /* ============================================================
    8. ЭКСПОРТ (HTML-презентация на reveal.js + ZIP + JSON)
    ------------------------------------------------------------
@@ -215,3 +217,13 @@ KK.Export = {
   revealCSS,
   revealJS
 };
+
+// --- Экспорт в window ---
+// Приватные (только внутри файла): fontFaces, revealCSS, revealJS, revealTransition,
+//   exportSlideHTML, buildPresentationHTML
+// exportCSS и exportJS нужны как bare-имена в kk-io.js (exportZIP)
+// exportContent нужна как bare-имя в golden.js
+window.exportCSS = exportCSS;
+window.exportJS = exportJS;
+window.exportContent = exportContent;
+})();

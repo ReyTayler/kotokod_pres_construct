@@ -1,4 +1,6 @@
+(function(){
 "use strict";
+var KK = (window.KK = window.KK || {});
 /* ============================================================
    6. DRAG & DROP / РЕСАЙЗ / ВЫДЕЛЕНИЕ (Pointer Events)
    ============================================================ */
@@ -440,3 +442,22 @@ function commitGeometryFromDOM(){
   });
   scheduleSave(); renderProps(); renderSlidesList();
 }
+
+// --- Экспорт в window ---
+// Приватные (только внутри файла): toStageCoords, startDrag, startResize, startRotate,
+//   computeSnap, drawGuides, clearGuides, CANVAS_MARGIN, ZOOM_MIN, ZOOM_MAX,
+//   centerScroll, qSel, otherBlockEls, commitGeometryFromDOM
+window.initCanvasDrop = initCanvasDrop;
+window.attachBlockEvents = attachBlockEvents;
+window.attachSlideDnD = attachSlideDnD;
+window.applyZoom = applyZoom;
+window.zoomTo = zoomTo;
+window.fitToWidth = fitToWidth;
+window.setZoom = setZoom;
+window.setMode = setMode;
+window.toggleGrid = toggleGrid;
+window.initPan = initPan;
+window.initCanvasZoom = initCanvasZoom;
+window.setupInteractions = setupInteractions;
+window.syncInteractions = syncInteractions;
+})();
