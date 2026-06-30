@@ -53,12 +53,14 @@ function attachBlockEvents(){
       if(KK.state.mode!=='select') return;
       startDrag(e, id);
     });
-    // ресайз через ручки
+    // ресайз / поворот через ручки
     el.querySelectorAll('.handle').forEach(h=>{
+      const isRot = h.classList.contains('rot');
       h.addEventListener('pointerdown', e=>{
         e.stopPropagation();
         KK.state.selected=[id]; renderStage(); renderProps();
-        startResize(e, id, [...h.classList].find(c=>['nw','ne','sw','se'].includes(c)));
+        if(isRot) startRotate(e, id);
+        else startResize(e, id, [...h.classList].find(c=>['nw','ne','sw','se'].includes(c)));
       });
     });
   });
@@ -135,6 +137,33 @@ function startResize(e, id, corner){
     document.removeEventListener('pointerup',up);
     if(changed){ scheduleSave(); renderProps(); renderSlidesList(); }
     else { KK.state.undoStack.pop(); updateHistoryButtons(); }
+  }
+  document.addEventListener('pointermove',move);
+  document.addEventListener('pointerup',up);
+}
+
+// поворот блока перетаскиванием ручки (запасной режим, без Moveable).
+// Угол считаем от центра блока к курсору; Shift — шаг 15°, иначе лёгкая привязка к прямым углам.
+function startRotate(e, id){
+  const b=getBlock(id); if(!b) return;
+  const el=document.querySelector(`.cblock[data-id="${id}"]`); if(!el) return;
+  const r=el.getBoundingClientRect();
+  const cx=r.left+r.width/2, cy=r.top+r.height/2;   // центр = ось вращения (не меняется в ходе жеста)
+  let changed=false;
+  snapshot();
+  function move(ev){
+    let ang=Math.atan2(ev.clientY-cy, ev.clientX-cx)*180/Math.PI + 90;  // ручка сверху → 0°
+    if(ev.shiftKey){ ang=Math.round(ang/15)*15; }
+    else { const near=Math.round(ang/90)*90; if(Math.abs(ang-near)<4) ang=near; ang=Math.round(ang); }
+    while(ang>180)ang-=360; while(ang<-180)ang+=360;
+    b.rotation=ang; changed=true;
+    el.style.transform='rotate('+ang+'deg)';
+  }
+  function up(){
+    document.removeEventListener('pointermove',move);
+    document.removeEventListener('pointerup',up);
+    if(changed){ scheduleSave(); renderProps(); renderSlidesList(); }
+    else { KK.state.undoStack.pop(); updateHistoryButtons(); }   // не было движения — откатываем лишний снимок
   }
   document.addEventListener('pointermove',move);
   document.addEventListener('pointerup',up);
@@ -319,12 +348,13 @@ function setupInteractions(){
   const stage = document.getElementById('stage');
 
   KK.state.moveableInstance = new Moveable(wrap, {
-    target: [], draggable:true, resizable:true, origin:false, keepRatio:false,
+    target: [], draggable:true, resizable:true, rotatable:true, origin:false, keepRatio:false,
     snappable:true, snapThreshold:SNAP, isDisplaySnapDigit:true,
     snapGridWidth: KK.state.grid?GRID:0,
     snapDirections:{top:true,left:true,bottom:true,right:true,center:true,middle:true},
     elementSnapDirections:{top:true,left:true,bottom:true,right:true,center:true,middle:true},
-    throttleDrag:0, throttleResize:0
+    snapRotationThreshold:5, snapRotationDegrees:[0,45,90,135,180,225,270,315],
+    throttleDrag:0, throttleResize:0, throttleRotate:0, rotationPosition:'top'
   });
 
   let gestureStarted=false;
@@ -342,6 +372,9 @@ function setupInteractions(){
     ev.target.style.width=Math.max(MIN_SIZE,ev.width)+'px'; ev.target.style.height=Math.max(MIN_SIZE,ev.height)+'px';
     ev.target.style.left=ev.drag.left+'px'; ev.target.style.top=ev.drag.top+'px';
   }));
+  // поворот (вокруг центра блока; группа — каждый блок вокруг своего центра)
+  KK.state.moveableInstance.on('rotate', e=>{ e.target.style.transform='rotate('+e.rotation+'deg)'; });
+  KK.state.moveableInstance.on('rotateGroup', e=> e.events.forEach(ev=>{ ev.target.style.transform='rotate('+ev.rotation+'deg)'; }));
   // фиксация результата в данные после жеста
   const commit=()=>{ commitGeometryFromDOM(); gestureStarted=false; };
   KK.state.moveableInstance.on('renderEnd', commit);
@@ -403,6 +436,8 @@ function commitGeometryFromDOM(){
     b.y=Math.round(parseFloat(el.style.top)||b.y);
     b.width=Math.round(parseFloat(el.style.width)||b.width);
     b.height=Math.round(parseFloat(el.style.height)||b.height);
+    const mr=(el.style.transform||'').match(/rotate\(\s*([-\d.]+)deg\s*\)/);
+    if(mr) b.rotation=Math.round(parseFloat(mr[1]));
   });
   scheduleSave(); renderProps(); renderSlidesList();
 }

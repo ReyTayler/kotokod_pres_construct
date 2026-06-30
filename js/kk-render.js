@@ -113,6 +113,7 @@ function blockHTML(b){
   const frame = frameStyle(b);
   return `<div class="cblock ${sel}" data-id="${b.id}" style="${frame}">
     <div class="cblock__content">${renderContent(b,false)}</div>
+    <div class="handle rot" title="Повернуть (Shift — шаг 15°)"></div>
     <div class="handle nw"></div><div class="handle ne"></div><div class="handle sw"></div><div class="handle se"></div>
   </div>`;
 }
@@ -227,8 +228,11 @@ function posSection(b){
       ${numField('Ширина',b.width,"setBlockField('width',Math.max("+MIN_SIZE+",+this.value))")}
       ${numField('Высота',b.height,"setBlockField('height',Math.max("+MIN_SIZE+",+this.value))")}
     </div>
-    <div class="fg" style="margin-top:8px"><label>Поворот: <span id="rotVal">${b.rotation||0}</span>°</label>
-      <div class="range-row"><input type="range" min="-180" max="180" value="${b.rotation||0}" oninput="document.getElementById('rotVal').textContent=this.value;setBlockField('rotation',+this.value)"></div>
+    <div class="fg" style="margin-top:8px"><label>Поворот, °</label>
+      <div class="range-row">
+        <input type="range" id="rotRange" min="-180" max="180" value="${b.rotation||0}" oninput="document.getElementById('rotNum').value=this.value;setBlockField('rotation',+this.value)">
+        <input type="number" id="rotNum" class="range-num" min="-180" max="180" step="1" value="${b.rotation||0}" oninput="var v=Math.round(Math.max(-180,Math.min(180,+this.value||0)));document.getElementById('rotRange').value=v;setBlockField('rotation',v)">
+      </div>
     </div>
   </div>`;
 }

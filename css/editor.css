@@ -194,6 +194,9 @@ button{font-family:inherit;cursor:pointer}
 .handle.sw{left:-7px;bottom:-7px;cursor:nesw-resize}
 .handle.ne{right:-7px;top:-7px;cursor:nesw-resize}
 .handle.nw{left:-7px;top:-7px;cursor:nwse-resize}
+/* ручка поворота — у верхнего края по центру, внутри блока (overflow:hidden клиппит внешнее) */
+.handle.rot{left:calc(50% - 6px);top:6px;background:var(--blue);border-color:#fff;cursor:grab}
+.handle.rot:active{cursor:grabbing}
 .snap-line{position:absolute;background:var(--violet);z-index:9999;pointer-events:none}
 .snap-line.v{width:1px;top:0;bottom:0}
 .snap-line.h{height:1px;left:0;right:0}
@@ -272,6 +275,8 @@ button{font-family:inherit;cursor:pointer}
 .range-row{display:flex;align-items:center;gap:8px}
 .range-row input[type=range]{flex:1;accent-color:var(--blue)}
 .range-row .val{font-family:'Onest',sans-serif;font-size:12px;width:42px;text-align:right;color:var(--ink);font-weight:600}
+.range-row .range-num{flex:0 0 auto;width:60px;padding:7px 8px;background:var(--bg-2);border:1px solid var(--line-2);border-radius:9px;color:var(--ink);font-family:'Onest',sans-serif;font-size:12px;font-weight:600;text-align:right}
+.range-row .range-num:focus{outline:none;border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px var(--soft)}
 .action-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .action-grid .btn{justify-content:center;font-size:12px}
 
